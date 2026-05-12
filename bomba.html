@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BOMBAK – Bahasa Ombak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+:root{
+  --sky:       #1e90ff;
+  --sky-light: #56b4ff;
+  --sky-pale:  #a8d8ff;
+  --sky-bg:    #e8f4ff;
+  --ocean:     #0a6ebf;
+  --deep:      #05437a;
+  --white:     #ffffff;
+  --sand:      #fff8e7;
+  --yellow:    #ffd166;
+  --coral:     #ff6b6b;
+  --green:     #06d6a0;
+  --purple:    #9b5de5;
+  --text:      #1a3a5c;
+  --muted:     #5a8ab0;
+  --px: clamp(18px,6vw,80px);
+  --py: clamp(56px,9vw,110px);
+}
+/* ── FORM STYLES ── */
+.form-group{margin-bottom:20px;text-align:left;}
+.form-label{display:block;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.form-input,.form-select,.form-textarea{
+  width:100%;padding:14px 18px;border-radius:12px;
+  background:var(--white);border:2px solid rgba(30,144,255,.1);
+  font-family:inherit;font-size:.9rem;color:var(--text);
+  transition:border-color .3s,box-shadow .3s;
+}
+.form-input:focus,.form-select:focus,.form-textarea:focus{
+  outline:none;border-color:var(--sky);box-shadow:0 0 0 4px rgba(30,144,255,.1);
+}
+.form-textarea{min-height:120px;resize:vertical;}
+.form-btn{
+  width:100%;padding:16px;border-radius:12px;
+  background:var(--sky);color:var(--white);
+  border:none;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  cursor:pointer;transition:transform .3s,background .3s,box-shadow .3s;
+}
+.form-btn:hover{background:var(--ocean);transform:translateY(-2px);box-shadow:0 8px 24px rgba(30,144,255,.25);}
+.form-btn:active{transform:none;}
+body{background:var(--sky-bg);color:var(--text);font-family:'Nunito',sans-serif;font-weight:400;overflow-x:hidden;line-height:1.65;}
+a{color:inherit;text-decoration:none;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:var(--sky-bg);}
+::-webkit-scrollbar-thumb{background:var(--sky);border-radius:4px;}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;width:100%;z-index:200;
+  padding:clamp(12px,2vw,22px) var(--px);
+  display:flex;justify-content:space-between;align-items:center;
+  transition:background .3s,box-shadow .3s;
+}
+nav.scrolled{background:rgba(255,255,255,0.95);backdrop-filter:blur(12px);box-shadow:0 2px 20px rgba(30,144,255,0.12);}
+.nav-logo{
+  font-family:'Nunito',sans-serif;font-size:clamp(1.2rem,2.5vw,1.5rem);
+  font-weight:800;letter-spacing:.06em;color:var(--white);
+  display:flex;align-items:center;gap:8px;
+}
+nav.scrolled .nav-logo{color:var(--sky);}
+.nav-logo .logo-wave{font-size:1.3em;line-height:1;}
+.nav-links{display:flex;gap:clamp(16px,3vw,36px);list-style:none;}
+.nav-links a{
+  font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(255,255,255,.8);transition:color .3s;
+}
+nav.scrolled .nav-links a{color:var(--muted);}
+.nav-links a:hover,.nav-links a.active{color:var(--white);}
+nav.scrolled .nav-links a:hover,nav.scrolled .nav-links a.active{color:var(--sky);}
+.nav-logo i{color:var(--white);transition:color .3s;}
+nav.scrolled .nav-logo i{color:var(--sky);}
+
+.nav-toggle{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:4px;z-index:210;}
+.nav-toggle span{display:block;width:22px;height:2px;background:var(--white);border-radius:2px;transition:transform .3s,opacity .3s;}
+nav.scrolled .nav-toggle span{background:var(--sky);}
+.nav-toggle.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+.nav-toggle.open span:nth-child(2){opacity:0;}
+.nav-toggle.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+.nav-drawer{display:none;position:fixed;inset:0;background:rgba(30,144,255,.97);z-index:190;flex-direction:column;justify-content:center;align-items:center;gap:28px;}
+.nav-drawer.open{display:flex;}
+.nav-drawer a{font-size:clamp(1.8rem,6vw,2.4rem);font-weight:800;color:var(--white);transition:opacity .3s;}
+.nav-drawer a:hover{opacity:.7;}
+
+/* ── HERO ── */
+#hero{
+  min-height:100svh;position:relative;
+  background:linear-gradient(160deg,#0a6ebf 0%,#1e90ff 45%,#56b4ff 100%);
+  display:flex;flex-direction:column;justify-content:center;
+  padding:clamp(90px,14vw,150px) var(--px) clamp(120px,16vw,180px);
+  overflow:hidden;
+}
+/* Floating clouds */
+.cloud{position:absolute;background:rgba(255,255,255,.18);border-radius:50px;pointer-events:none;}
+.cloud::before,.cloud::after{content:'';position:absolute;background:inherit;border-radius:50%;}
+.c1{width:200px;height:60px;top:12%;left:-40px;animation:floatCloud 22s linear infinite;}
+.c1::before{width:90px;height:90px;top:-40px;left:30px;}
+.c1::after{width:70px;height:70px;top:-25px;left:90px;}
+.c2{width:160px;height:50px;top:22%;right:-20px;animation:floatCloud 28s linear infinite reverse;opacity:.12;}
+.c2::before{width:75px;height:75px;top:-35px;left:20px;}
+.c2::after{width:60px;height:60px;top:-22px;left:75px;}
+.c3{width:130px;height:40px;top:60%;left:55%;animation:floatCloud 18s linear infinite 4s;opacity:.1;}
+.c3::before{width:60px;height:60px;top:-28px;left:15px;}
+.c3::after{width:50px;height:50px;top:-18px;left:60px;}
+@keyframes floatCloud{from{transform:translateX(0);}to{transform:translateX(120vw);}}
+
+/* Decorative kids / wave elements */
+.deco-wrap{position:absolute;bottom:0;left:0;width:100%;pointer-events:none;}
+/* Kids figures */
+.kid{position:absolute;bottom:clamp(70px,10vw,130px);font-size:clamp(2rem,4vw,3.2rem);animation:kidBounce 2s ease-in-out infinite;}
+.kid-1{left:5%;animation-delay:0s;}
+.kid-2{left:15%;animation-delay:.3s;}
+.kid-3{right:8%;animation-delay:.5s;}
+.kid-4{right:18%;animation-delay:.8s;}
+.kid-5{left:50%;animation-delay:.2s;}
+@keyframes kidBounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+.star-deco{position:absolute;pointer-events:none;animation:starSpin 8s linear infinite;}
+.star-deco span{font-size:clamp(1rem,2vw,1.6rem);}
+.sd1{top:15%;left:72%;animation-delay:0s;}
+.sd2{top:35%;left:8%;animation-delay:2s;}
+.sd3{top:55%;right:12%;animation-delay:4s;}
+@keyframes starSpin{from{transform:rotate(0);}to{transform:rotate(360deg);}}
+
+/* Waves at bottom */
+.waves-wrap{position:absolute;bottom:0;left:0;width:100%;height:clamp(80px,12vw,160px);overflow:hidden;}
+.wave-path{position:absolute;bottom:0;left:0;width:200%;height:100%;}
+.wave-path.w1{animation:wdrift 12s linear infinite;}
+.wave-path.w2{animation:wdrift 18s linear infinite reverse;opacity:.5;}
+@keyframes wdrift{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.2);backdrop-filter:blur(6px);
+  border:1px solid rgba(255,255,255,.35);
+  border-radius:50px;padding:7px 18px;
+  font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--white);margin-bottom:clamp(16px,2.5vw,26px);
+  opacity:0;animation:fadeUp .8s .2s forwards;
+}
+.hero-title{
+  font-size:clamp(3.2rem,11vw,9rem);font-weight:800;line-height:.9;
+  letter-spacing:-.02em;color:var(--white);
+  opacity:0;animation:fadeUp .8s .4s forwards;
+}
+.hero-title span{display:block;font-size:.42em;font-weight:600;letter-spacing:.04em;color:rgba(255,255,255,.85);margin-top:8px;line-height:1.2;}
+.hero-sub{
+  font-size:clamp(.95rem,2.2vw,1.3rem);color:rgba(255,255,255,.88);
+  margin-top:clamp(16px,2.5vw,28px);max-width:500px;line-height:1.7;
+  opacity:0;animation:fadeUp .8s .65s forwards;
+}
+.hero-cta{
+  display:inline-flex;align-items:center;gap:10px;margin-top:clamp(24px,4vw,44px);
+  padding:14px 30px;background:var(--white);border-radius:50px;
+  color:var(--sky);font-size:.82rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  transition:transform .3s,box-shadow .3s;box-shadow:0 6px 24px rgba(0,0,0,.12);
+  opacity:0;animation:fadeUp .8s .9s forwards;
+}
+.hero-cta:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(0,0,0,.18);}
+.cta-arr{transition:transform .3s;}
+.hero-cta:hover .cta-arr{transform:translateX(5px);}
+
+/* ── ICON STYLING ── */
+.icon-wrap{
+  display:inline-flex;align-items:center;justify-content:center;
+  color:var(--sky);transition:transform .3s, color .3s;
+}
+.card-icon-lg{width:44px;height:44px;margin-bottom:16px;}
+.card-icon-md{width:28px;height:28px;}
+.card-icon-sm{width:18px;height:18px;}
+
+/* ── ORNAMENT ENHANCEMENTS ── */
+.blob-ornament{
+  position:absolute;z-index:0;pointer-events:none;
+  filter:blur(40px);opacity:.2;animation:blobFloat 12s ease-in-out infinite;
+}
+.b1{width:300px;height:300px;background:var(--sky-pale);top:-100px;right:-50px;}
+.b2{width:250px;height:250px;background:var(--coral);bottom:-50px;left:-100px;animation-delay:-4s;}
+.b3{width:200px;height:200px;background:var(--yellow);top:20%;left:-80px;animation-delay:-8s;}
+
+@keyframes blobFloat{
+  0%,100%{transform:translate(0,0) scale(1);}
+  33%{transform:translate(30px,-50px) scale(1.1);}
+  66%{transform:translate(-20px,20px) scale(0.9);}
+}
+
+.kid-ornament{
+  position:absolute;font-size:clamp(1.4rem,2.5vw,2rem);opacity:.3;pointer-events:none;
+  animation:kidFloat 6s ease-in-out infinite;
+  color:var(--sky);
+}
+@keyframes kidFloat{
+  0%,100%{transform:translateY(0) rotate(-10deg);}
+  50%{transform:translateY(-20px) rotate(10deg);}
+}
+
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(26px);}to{opacity:1;transform:none;}}
+
+/* ── SECTIONS SHARED ── */
+section{padding:var(--py) var(--px);position:relative;}
+.s-label{display:flex;align-items:center;gap:10px;font-size:.68rem;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:var(--sky);margin-bottom:12px;}
+.s-label::before{content:'';width:24px;height:2px;background:var(--sky);border-radius:2px;flex-shrink:0;}
+.s-title{font-size:clamp(1.9rem,4.5vw,3.4rem);font-weight:800;line-height:1.1;color:var(--deep);margin-bottom:clamp(16px,2.5vw,28px);}
+.s-title em{font-style:italic;color:var(--sky);}
+.body-text{font-size:clamp(.88rem,1.7vw,.98rem);line-height:1.9;color:var(--muted);}
+.wave-hr{width:60px;height:3px;background:linear-gradient(to right,var(--sky),var(--sky-pale));border-radius:3px;margin:14px 0 30px;}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease;}
+.reveal.in{opacity:1;transform:none;}
+.reveal.d1{transition-delay:.1s;}.reveal.d2{transition-delay:.22s;}.reveal.d3{transition-delay:.36s;}
+
+/* ── KID ORNAMENTS (section decorations) ── */
+.kid-ornament{position:absolute;font-size:clamp(1.4rem,2.5vw,2rem);opacity:.15;pointer-events:none;animation:kidFloat 4s ease-in-out infinite;}
+@keyframes kidFloat{0%,100%{transform:translateY(0) rotate(-5deg);}50%{transform:translateY(-12px) rotate(5deg);}}
+
+/* ── TENTANG ── */
+#tentang{background:var(--white);}
+#tentang::before{content:'📚';position:absolute;top:40px;right:var(--px);font-size:clamp(3rem,6vw,5rem);opacity:.08;pointer-events:none;}
+.tentang-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,6vw,72px);align-items:start;}
+.tentang-quote{
+  font-size:clamp(1.05rem,2.2vw,1.45rem);font-style:italic;font-weight:600;
+  color:var(--sky);border-left:3px solid var(--sky-pale);
+  padding-left:18px;line-height:1.6;margin:clamp(20px,3.5vw,36px) 0;
+}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.stat-box{
+  padding:clamp(14px,2.5vw,24px);border-radius:16px;
+  background:linear-gradient(135deg,var(--sky-bg),rgba(86,180,255,.12));
+  border:1.5px solid rgba(30,144,255,.15);text-align:center;
+}
+.stat-num{font-size:clamp(1.6rem,3vw,2.3rem);font-weight:800;color:var(--sky);line-height:1;margin-bottom:5px;}
+.stat-lbl{font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);line-height:1.4;}
+.tentang-note{margin-top:12px;padding:clamp(14px,2.5vw,22px);border-radius:16px;background:linear-gradient(135deg,#e8f4ff,#fff);border:1.5px solid rgba(30,144,255,.15);}
+.tentang-note p{font-style:italic;font-size:clamp(.88rem,1.8vw,1rem);line-height:1.8;color:var(--muted);}
+.manfaat-list{list-style:none;margin-top:24px;}
+.manfaat-list li{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--sky-bg);font-size:.88rem;color:var(--muted);line-height:1.7;}
+.manfaat-list li::before{content:'✦';color:var(--sky);font-size:.8rem;margin-top:4px;flex-shrink:0;}
+
+/* ── PROGRAM ── */
+#program{background:linear-gradient(180deg,var(--sky-bg) 0%,#f0f8ff 100%);}
+#program .kid-ornament.p1{top:30px;left:calc(var(--px) + 10px);animation-delay:0s;}
+#program .kid-ornament.p2{bottom:40px;right:calc(var(--px) + 10px);animation-delay:1s;}
+.tahap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,2vw,20px);margin-top:clamp(28px,5vw,52px);}
+.tahap{
+  padding:clamp(22px,3.2vw,36px) clamp(18px,2.6vw,28px);
+  background:var(--white);border-radius:20px;
+  border:2px solid transparent;
+  box-shadow:0 4px 20px rgba(30,144,255,.08);
+  position:relative;transition:transform .35s,box-shadow .35s,border-color .35s;overflow:hidden;
+}
+.tahap::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;border-radius:20px 20px 0 0;}
+.tahap.t1::before{background:linear-gradient(90deg,var(--sky),var(--sky-light));}
+.tahap.t2::before{background:linear-gradient(90deg,var(--coral),var(--yellow));}
+.tahap.t3::before{background:linear-gradient(90deg,var(--green),var(--sky-light));}
+.tahap:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(30,144,255,.16);border-color:rgba(30,144,255,.15);}
+.tahap-num{font-size:clamp(2rem,4vw,3.2rem);font-weight:800;line-height:1;margin-bottom:14px;color:rgba(30,144,255,.18);}
+.tahap-badge{font-size:.62rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--sky);margin-bottom:8px;}
+.tahap-emoji{font-size:clamp(1.6rem,3vw,2.2rem);margin-bottom:10px;display:block;}
+.tahap-title{font-size:clamp(1.05rem,2vw,1.3rem);font-weight:800;color:var(--deep);margin-bottom:10px;}
+.tahap-desc{font-size:.84rem;line-height:1.8;color:var(--muted);margin-bottom:16px;}
+.tahap-acts{list-style:none;border-top:1px solid var(--sky-bg);padding-top:12px;}
+.tahap-acts li{font-size:.78rem;color:var(--muted);padding:4px 0;display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(30,144,255,.05);}
+.tahap-acts li::before{content:'→';color:var(--sky);font-size:.7rem;flex-shrink:0;}
+
+/* ── KARYA ── */
+#karya{background:var(--white);}
+#karya::after{content:'✏️';position:absolute;bottom:40px;right:var(--px);font-size:clamp(3rem,5vw,4.5rem);opacity:.08;pointer-events:none;}
+.karya-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,2vw,22px);margin-top:clamp(28px,5vw,52px);}
+.karya-card{
+  padding:clamp(20px,3vw,32px) clamp(18px,2.5vw,26px);
+  background:var(--sky-bg);border-radius:18px;
+  border:2px solid rgba(30,144,255,.1);
+  transition:transform .35s,box-shadow .35s;display:flex;flex-direction:column;
+}
+.karya-card:hover{transform:translateY(-5px);box-shadow:0 14px 36px rgba(30,144,255,.15);}
+.karya-icon{font-size:clamp(1.8rem,3.5vw,2.4rem);margin-bottom:12px;}
+.karya-type{font-size:.62rem;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:var(--sky);margin-bottom:12px;}
+.karya-title{font-size:clamp(1.05rem,2vw,1.3rem);font-weight:800;color:var(--deep);line-height:1.3;margin-bottom:10px;}
+.karya-excerpt{font-style:italic;font-size:clamp(.85rem,1.6vw,.94rem);line-height:1.85;color:var(--muted);flex:1;}
+.karya-meta{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:14px;border-top:1.5px solid rgba(30,144,255,.1);}
+.karya-author{font-size:.7rem;font-weight:600;color:var(--muted);}
+.karya-read{font-size:.68rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--sky);opacity:0;transition:opacity .3s;}
+.karya-card:hover .karya-read{opacity:1;}
+
+/* ── TUJUAN ── */
+/* ── TUJUAN ── */
+#tujuan{background:linear-gradient(160deg,#f0f8ff 0%,var(--sky-bg) 100%);overflow:hidden;}
+#tujuan .tujuan-header{text-align:center;max-width:640px;margin:0 auto clamp(36px,5vw,60px);}
+#tujuan .tujuan-header .s-label{justify-content:center;}
+#tujuan .tujuan-header .s-label::before{display:none;}
+#tujuan .tujuan-header .wave-hr{margin:14px auto 0;}
+.tujuan-cards{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:clamp(14px,2vw,20px);
+  margin-bottom:clamp(28px,4vw,48px);
+}
+.tujuan-card{
+  background:var(--white);
+  border-radius:20px;
+  padding:clamp(22px,3vw,32px) clamp(18px,2.5vw,26px);
+  border:2px solid rgba(30,144,255,.1);
+  box-shadow:0 4px 18px rgba(30,144,255,.07);
+  display:flex;flex-direction:column;gap:12px;
+  transition:transform .3s,box-shadow .3s,border-color .3s;
+  position:relative;overflow:hidden;
+}
+.tujuan-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:20px 20px 0 0;
+  background:linear-gradient(90deg,var(--sky),var(--sky-light));
+  transform:scaleX(0);transform-origin:left;transition:transform .35s;
+}
+.tujuan-card:hover::before{transform:scaleX(1);}
+.tujuan-card:hover{transform:translateY(-5px);box-shadow:0 14px 36px rgba(30,144,255,.15);border-color:rgba(30,144,255,.2);}
+.tujuan-card-icon{
+  font-size:clamp(1.8rem,3.5vw,2.4rem);
+  width:clamp(52px,6vw,64px);height:clamp(52px,6vw,64px);
+  background:var(--sky-bg);border-radius:16px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.tujuan-card-num{
+  font-size:.62rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--sky-light);
+}
+.tujuan-card-title{
+  font-size:clamp(1rem,1.8vw,1.15rem);font-weight:800;color:var(--deep);line-height:1.3;
+}
+.tujuan-card-desc{
+  font-size:clamp(.82rem,1.5vw,.9rem);line-height:1.85;color:var(--muted);flex:1;
+}
+/* bottom banner */
+.tujuan-banner{
+  background:linear-gradient(135deg,#1e90ff 0%,#56b4ff 100%);
+  border-radius:20px;padding:clamp(22px,3.5vw,36px) clamp(24px,4vw,44px);
+  display:flex;align-items:center;justify-content:space-between;gap:24px;
+  flex-wrap:wrap;box-shadow:0 8px 32px rgba(30,144,255,.25);
+  position:relative;overflow:hidden;
+}
+.tujuan-banner::before{content:'';position:absolute;top:-60px;right:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.07);}
+.tujuan-banner::after{content:'';position:absolute;bottom:-50px;left:-30px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.05);}
+.banner-text{position:relative;z-index:1;}
+.banner-title{font-size:clamp(1.1rem,2.5vw,1.5rem);font-weight:800;color:var(--white);margin-bottom:6px;}
+.banner-sub{font-size:clamp(.8rem,1.5vw,.9rem);color:rgba(255,255,255,.8);line-height:1.7;max-width:480px;}
+.banner-kids{
+  display:flex;gap:clamp(6px,1.5vw,14px);
+  font-size:clamp(1.8rem,4vw,2.8rem);
+  position:relative;z-index:1;flex-shrink:0;
+}
+.banner-kids span{animation:kidBounce 2s ease-in-out infinite;}
+.banner-kids span:nth-child(2){animation-delay:.25s;}
+.banner-kids span:nth-child(3){animation-delay:.5s;}
+.banner-kids span:nth-child(4){animation-delay:.75s;}
+
+/* ── LOKASI ── */
+#lokasi{background:var(--white);}
+.lokasi-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,6vw,72px);align-items:start;}
+.lokasi-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:clamp(16px,2.5vw,26px);}
+.tag{
+  padding:7px 16px;border-radius:50px;
+  border:2px solid rgba(30,144,255,.2);background:var(--sky-bg);
+  font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sky);
+  transition:background .25s;
+}
+.tag:hover{background:rgba(30,144,255,.1);}
+.map-frame{
+  border-radius:20px;overflow:hidden;
+  background:linear-gradient(135deg,#1e90ff 0%,#56b4ff 60%,#a8d8ff 100%);
+  aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:10px;position:relative;box-shadow:0 8px 32px rgba(30,144,255,.2);
+}
+.map-frame::before{
+  content:'';position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 30 Q15 20 30 30 Q45 40 60 30' stroke='rgba(255,255,255,.12)' fill='none' stroke-width='1.5'/%3E%3Cpath d='M0 45 Q15 35 30 45 Q45 55 60 45' stroke='rgba(255,255,255,.08)' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+.map-kids{font-size:clamp(1.8rem,4vw,2.8rem);display:flex;gap:12px;position:relative;z-index:1;}
+.map-kids span{animation:kidBounce 2s ease-in-out infinite;}
+.map-kids span:nth-child(2){animation-delay:.3s;}
+.map-name{font-size:clamp(1.1rem,2.5vw,1.5rem);font-weight:800;color:var(--white);position:relative;z-index:1;}
+.map-sub{font-size:.68rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.75);position:relative;z-index:1;}
+
+/* ── FOOTER ── */
+footer{
+  background:linear-gradient(135deg,var(--deep) 0%,var(--ocean) 100%);
+  padding:clamp(48px,7vw,72px) var(--px) clamp(24px,3.5vw,36px);
+}
+.footer-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:32px;padding-bottom:clamp(24px,4vw,44px);border-bottom:1px solid rgba(255,255,255,.1);}
+.footer-brand{font-size:clamp(1.8rem,4vw,2.6rem);font-weight:800;color:var(--white);letter-spacing:.06em;display:flex;align-items:center;gap:10px;}
+.footer-tag{font-style:italic;font-size:.9rem;color:rgba(255,255,255,.55);margin-top:5px;}
+.footer-nav{display:flex;flex-wrap:wrap;gap:clamp(20px,5vw,60px);}
+.footer-col h4{font-size:.62rem;font-weight:800;letter-spacing:.25em;text-transform:uppercase;color:var(--sky-pale);margin-bottom:14px;}
+.footer-col ul{list-style:none;}
+.footer-col li{margin-bottom:8px;}
+.footer-col a{font-size:.82rem;color:rgba(255,255,255,.45);transition:color .3s;}
+.footer-col a:hover{color:var(--white);}
+.footer-bottom{padding-top:clamp(16px,2.5vw,24px);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+.footer-copy{font-size:.7rem;color:rgba(255,255,255,.28);}
+.footer-motto{font-style:italic;font-size:.84rem;color:rgba(255,255,255,.35);}
+.footer-kids{font-size:1.4rem;margin-top:8px;opacity:.4;}
+
+/* Audio */
+.audio-btn{position:fixed;bottom:22px;right:22px;width:44px;height:44px;border-radius:50%;border:2px solid rgba(30,144,255,.35);background:var(--white);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:50;box-shadow:0 4px 16px rgba(30,144,255,.2);transition:transform .3s,box-shadow .3s;}
+.audio-btn:hover{transform:scale(1.1);box-shadow:0 8px 24px rgba(30,144,255,.3);}
+.abars{display:flex;gap:3px;align-items:center;height:16px;}
+.ab{width:3px;background:var(--sky);border-radius:2px;animation:bp 1.2s ease-in-out infinite;transform-origin:bottom;}
+.ab:nth-child(1){animation-delay:0s;}.ab:nth-child(2){animation-delay:.2s;}.ab:nth-child(3){animation-delay:.4s;}.ab:nth-child(4){animation-delay:.1s;}
+@keyframes bp{0%,100%{transform:scaleY(.3);}50%{transform:scaleY(1);}}
+.abars.paused .ab{animation-play-state:paused;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1024px){
+  .tahap-grid{grid-template-columns:1fr;}
+  .karya-grid{grid-template-columns:1fr 1fr;}
+  .tahap:hover{transform:none;}
+}
+@media(max-width:768px){
+  .nav-links{display:none;}
+  .nav-toggle{display:flex;}
+  .tentang-grid,.lokasi-grid{grid-template-columns:1fr;}
+  .tujuan-cards{grid-template-columns:1fr 1fr;}
+  .stats-grid{grid-template-columns:repeat(4,1fr);}
+}
+@media(max-width:560px){
+  :root{--px:16px;--py:48px;}
+  .hero-title{font-size:3rem;}
+  .stats-grid{grid-template-columns:1fr 1fr;}
+  .karya-grid{grid-template-columns:1fr;}
+  .tujuan-cards{grid-template-columns:1fr;}
+  .karya-card:hover{transform:none;}
+  .footer-top{flex-direction:column;}
+  .footer-bottom{flex-direction:column;align-items:flex-start;}
+  .kid-1,.kid-2,.kid-3,.kid-4{font-size:1.5rem;}
+}
+@media(max-width:380px){
+  .hero-title{font-size:2.5rem;}
+  .stats-grid{grid-template-columns:1fr;}
+  .footer-nav{flex-direction:column;gap:20px;}
+}
+</style>
+</head>
+<body>
+
+<button class="audio-btn" onclick="toggleAudio()" aria-label="Audio">
+  <div class="abars" id="abars">
+    <div class="ab" style="height:5px"></div>
+    <div class="ab" style="height:13px"></div>
+    <div class="ab" style="height:8px"></div>
+    <div class="ab" style="height:14px"></div>
+  </div>
+</button>
+
+<div class="nav-drawer" id="drawer">
+  <a href="#tentang" onclick="closeDrawer()">Tentang</a>
+  <a href="#program" onclick="closeDrawer()">Program</a>
+  <a href="#karya" onclick="closeDrawer()">Karya</a>
+  <a href="#tujuan" onclick="closeDrawer()">Tujuan</a>
+  <a href="#kontribusi" onclick="closeDrawer()">Kontribusi</a>
+</div>
+
+<nav id="nav">
+  <div class="nav-logo"><i data-lucide="waves" style="margin-right:8px;"></i> BOMBAK</div>
+  <ul class="nav-links">
+    <li><a href="#tentang">Tentang</a></li>
+    <li><a href="#program">Program</a></li>
+    <li><a href="#karya">Karya</a></li>
+    <li><a href="#tujuan">Tujuan</a></li>
+    <li><a href="#kontribusi">Kontribusi</a></li>
+  </ul>
+  <button class="nav-toggle" id="toggle" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <div class="cloud c3"></div>
+  <div class="star-deco sd1"><span><i data-lucide="star"></i></span></div>
+  <div class="star-deco sd2"><span><i data-lucide="sparkles"></i></span></div>
+  <div class="star-deco sd3"><span><i data-lucide="star"></i></span></div>
+
+  <div class="blob-ornament b1"></div>
+  <div class="hero-badge"><i data-lucide="palmtree" class="card-icon-sm" style="margin-right:8px;"></i> Krida Kebahasaan · Kawasan Pesisir</div>
+  <h1 class="hero-title">BOMBAK<span>Bahasa Ombak — Dari Cerita ke Karya</span></h1>
+  <p class="hero-sub">"Ombak Bercerita, Generasi Berkarya." — Program literasi pesisir yang mengubah cerita lisan menjadi karya tulis bermakna.</p>
+  <a href="#tentang" class="hero-cta">Jelajahi Program <span class="cta-arr">→</span></a>
+
+  <div class="deco-wrap">
+    <span class="kid kid-1">👧</span>
+    <span class="kid kid-2">📖</span>
+    <span class="kid kid-3">✏️</span>
+    <span class="kid kid-4">👦</span>
+    <span class="kid kid-5">🌊</span>
+  </div>
+  <div class="waves-wrap">
+    <svg class="wave-path w1" viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path d="M0,60 C120,100 240,20 360,60 C480,100 600,20 720,60 C840,100 960,20 1080,60 C1200,100 1320,20 1440,60 L1440,120 L0,120Z" fill="white"/>
+    </svg>
+    <svg class="wave-path w2" viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path d="M0,45 C180,85 360,5 540,45 C720,85 900,5 1080,45 C1260,85 1440,5 1620,45 L1620,120 L0,120Z" fill="rgba(255,255,255,.5)"/>
+    </svg>
+  </div>
+</section>
+
+<!-- TENTANG -->
+<section id="tentang">
+  <div class="blob-ornament b2" style="top:20%; right:0;"></div>
+  <div class="tentang-grid">
+    <div>
+      <div class="s-label reveal">Tentang Program</div>
+      <h2 class="s-title reveal">Apa itu <em>Bahasa Ombak?</em></h2>
+      <div class="wave-hr reveal"></div>
+      <p class="body-text reveal">BOMBAK – Bahasa Ombak adalah program Krida Kebahasaan yang mengintegrasikan literasi, kebahasaan, dan pendekatan psikologis secara kontekstual di kawasan pesisir.</p>
+      <blockquote class="tentang-quote reveal d1">"Ombak adalah bahasa yang tidak bersuara, tetapi selalu menyampaikan cerita."</blockquote>
+      <p class="body-text reveal d2">Program ini mengubah kekayaan cerita lisan masyarakat pesisir menjadi karya tulis — menjadikan literasi sebagai sarana ekspresi diri sekaligus pelestarian budaya yang hidup.</p>
+      <ul class="manfaat-list reveal d2">
+        <li>Meningkatkan kemampuan membaca, menulis, dan komunikasi lisan</li>
+        <li>Membangun kepercayaan diri peserta melalui ekspresi kreatif</li>
+        <li>Mendokumentasikan cerita lokal sebagai warisan budaya</li>
+      </ul>
+    </div>
+    <div class="reveal d1">
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-num">14</div><div class="stat-lbl">Hari Program</div></div>
+        <div class="stat-box"><div class="stat-num">3</div><div class="stat-lbl">Tahap Utama</div></div>
+        <div class="stat-box"><div class="stat-num">72,44</div><div class="stat-lbl">Indeks Kegemaran Membaca 2024</div></div>
+        <div class="stat-box"><div class="stat-num">60,49</div><div class="stat-lbl">Indeks Literasi Nasional 2023</div></div>
+      </div>
+      <div class="tentang-note">
+        <div class="s-label" style="margin-bottom:8px">Filosofi</div>
+        <p>Setiap ombak membawa cerita yang tak selesai. Masyarakat pesisir menyimpan kekayaan lisan yang potensial — BOMBA hadir untuk menuliskannya bersama anak-anak generasi pesisir.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROGRAM -->
+<section id="program">
+  <div class="blob-ornament b3" style="bottom:10%; left:50%;"></div>
+  <span class="kid-ornament p1"><i data-lucide="book"></i></span>
+  <span class="kid-ornament p2"><i data-lucide="pen"></i></span>
+  <div class="s-label reveal">Pelaksanaan</div>
+  <h2 class="s-title reveal">Tiga Tahap <em>Perjalanan</em></h2>
+  <p class="body-text reveal" style="max-width:600px">Program BOMBAK berlangsung 14 hari dengan pendekatan bertahap — dari membangun kepercayaan, memproses cerita, hingga merayakan karya bersama.</p>
+  <div class="tahap-grid">
+    <div class="tahap t1 reveal">
+      <div class="tahap-num">01</div>
+      <div class="tahap-badge">Hari 1 – 2</div>
+      <div class="icon-wrap"><i data-lucide="users" class="card-icon-lg" style="margin-top:16px; margin-bottom:12px;"></i></div>
+      <h3 class="tahap-title">Persiapan & Koordinasi</h3>
+      <p class="tahap-desc">Membangun fondasi kepercayaan dengan komunitas, menyiapkan ruang yang aman dan memotivasi peserta untuk berpartisipasi.</p>
+      <ul class="tahap-acts">
+        <li>Koordinasi dengan masyarakat setempat</li>
+        <li>Pendataan peserta anak-anak & pedagang</li>
+        <li>Persiapan buku bacaan & alat tulis</li>
+        <li>Membangun lingkungan terbuka & nyaman</li>
+        <li>Penguatan rasa percaya awal peserta</li>
+      </ul>
+    </div>
+    <div class="tahap t2 reveal d1">
+      <div class="tahap-num">02</div>
+      <div class="tahap-badge">Hari 3 – 12</div>
+      <div class="icon-wrap"><i data-lucide="pen-tool" class="card-icon-lg" style="margin-top:16px; margin-bottom:12px;"></i></div>
+      <h3 class="tahap-title">Pelaksanaan Inti</h3>
+      <p class="tahap-desc">Inti kegiatan literasi dan ekspresi diri melalui membaca, menulis, bercerita, serta praktik bahasa bersama pedagang di lapak.</p>
+      <ul class="tahap-acts">
+        <li>Membaca ringan & permainan kata</li>
+        <li>Mendengar & menulis cerita pesisir</li>
+        <li>Lapak Bahasa bersama pedagang</li>
+        <li>Penyempurnaan karya tulis</li>
+        <li>Presentasi lisan peserta</li>
+      </ul>
+    </div>
+    <div class="tahap t3 reveal d2">
+      <div class="tahap-num">03</div>
+      <div class="tahap-badge">Hari 13 – 14</div>
+      <div class="icon-wrap"><i data-lucide="award" class="card-icon-lg" style="margin-top:16px; margin-bottom:12px;"></i></div>
+      <h3 class="tahap-title">Evaluasi & Publikasi</h3>
+      <p class="tahap-desc">Apresiasi, refleksi bersama, dan publikasi karya sebagai wujud kebanggaan peserta serta dokumentasi budaya pesisir.</p>
+      <ul class="tahap-acts">
+        <li>Penilaian & refleksi bersama</li>
+        <li>Pajangan karya di lokasi kegiatan</li>
+        <li>Publikasi melalui media sosial</li>
+        <li>Koordinasi keberlanjutan program</li>
+        <li>Penguatan rasa bangga & motivasi</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- KARYA -->
+<section id="karya">
+  <div class="blob-ornament b1" style="top:50%; left:-100px; width:400px; height:400px;"></div>
+  <div class="s-label reveal">Kumpulan Karya</div>
+  <h2 class="s-title reveal">Suara dari <em>Tepi Laut</em></h2>
+  <div class="karya-grid">
+    <div class="karya-card reveal">
+      <div class="icon-wrap"><i data-lucide="scroll" class="card-icon-lg"></i></div>
+      <div class="karya-type">Puisi</div>
+      <h3 class="karya-title">Nelayan dan Bayangan Bulan</h3>
+      <p class="karya-excerpt">"Di batas cakrawala ia mendayung,<br>membawa pulang lebih dari ikan —<br>ia membawa doa yang basah."</p>
+      <div class="karya-meta"><span class="karya-author">Peserta BOMBA · 2025</span><a href="#" class="karya-read">Baca →</a></div>
+    </div>
+    <div class="karya-card reveal d1">
+      <div class="icon-wrap"><i data-lucide="book-open" class="card-icon-lg"></i></div>
+      <div class="karya-type">Cerpen</div>
+      <h3 class="karya-title">Lapak Ibu Zainab di Pagi Hari</h3>
+      <p class="karya-excerpt">"Suaranya seperti ombak kecil — pelan, tapi selalu sampai. Setiap pembeli pergi membawa sesuatu yang lebih dari dagangan."</p>
+      <div class="karya-meta"><span class="karya-author">Peserta BOMBA · 2025</span><a href="#" class="karya-read">Baca →</a></div>
+    </div>
+    <div class="karya-card reveal d2">
+      <div class="icon-wrap"><i data-lucide="message-square-quote" class="card-icon-lg"></i></div>
+      <div class="karya-type">Narasi Reflektif</div>
+      <h3 class="karya-title">Saat Pertama Menulis Namaku</h3>
+      <p class="karya-excerpt">"Huruf-huruf itu terasa asing di tanganku. Tapi ketika selesai, aku membacanya keras — dan untuk pertama kali, aku mendengar diriku sendiri."</p>
+      <div class="karya-meta"><span class="karya-author">Peserta BOMBA · 2025</span><a href="#" class="karya-read">Baca →</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- TUJUAN -->
+<section id="tujuan">
+  <div class="blob-ornament b2" style="bottom:-100px; right:10%;"></div>
+  <!-- Header -->
+  <div class="tujuan-header">
+    <div class="s-label reveal">Tujuan Krida</div>
+    <h2 class="s-title reveal">Mengapa <em>BOMBAK</em> Hadir</h2>
+    <div class="wave-hr reveal"></div>
+    <p class="body-text reveal" style="margin-top:-10px">Program ini dirancang untuk membawa perubahan nyata bagi anak-anak dan masyarakat pesisir melalui lima tujuan utama.</p>
+  </div>
+
+  <!-- 5 Tujuan Cards -->
+  <div class="tujuan-cards">
+    <div class="tujuan-card reveal">
+      <div class="tujuan-card-icon"><i data-lucide="book" class="card-icon-md"></i></div>
+      <div class="tujuan-card-num">Tujuan 01</div>
+      <h3 class="tujuan-card-title">Meningkatkan Literasi Baca-Tulis</h3>
+      <p class="tujuan-card-desc">Membangun kemampuan membaca dan menulis masyarakat pesisir, khususnya anak-anak, melalui pendekatan yang menyenangkan dan kontekstual.</p>
+    </div>
+    <div class="tujuan-card reveal d1">
+      <div class="tujuan-card-icon"><i data-lucide="mic-2" class="card-icon-md"></i></div>
+      <div class="tujuan-card-num">Tujuan 02</div>
+      <h3 class="tujuan-card-title">Menguatkan Keterampilan Berbahasa</h3>
+      <p class="tujuan-card-desc">Mendorong penggunaan Bahasa Indonesia yang baik dan benar dalam kehidupan sehari-hari, termasuk dalam interaksi pedagang dan komunitas pesisir.</p>
+    </div>
+    <div class="tujuan-card reveal d2">
+      <div class="tujuan-card-icon"><i data-lucide="lightbulb" class="card-icon-md"></i></div>
+      <div class="tujuan-card-num">Tujuan 03</div>
+      <h3 class="tujuan-card-title">Mengembangkan Kepercayaan Diri</h3>
+      <p class="tujuan-card-desc">Menumbuhkan kemampuan berpikir kritis, komunikasi efektif, dan rasa percaya diri peserta melalui kegiatan membaca, bercerita, dan menulis kreatif.</p>
+    </div>
+    <div class="tujuan-card reveal d1">
+      <div class="tujuan-card-icon"><i data-lucide="library" class="card-icon-md"></i></div>
+      <div class="tujuan-card-num">Tujuan 04</div>
+      <h3 class="tujuan-card-title">Mendokumentasikan Budaya Lokal</h3>
+      <p class="tujuan-card-desc">Mengabadikan cerita lisan masyarakat pesisir sebagai warisan budaya yang hidup, sehingga kekayaan tradisi tidak hilang bersama waktu.</p>
+    </div>
+    <div class="tujuan-card reveal d2">
+      <div class="tujuan-card-icon"><i data-lucide="sprout" class="card-icon-md"></i></div>
+      <div class="tujuan-card-num">Tujuan 05</div>
+      <h3 class="tujuan-card-title">Literasi sebagai Ekspresi Diri</h3>
+      <p class="tujuan-card-desc">Mengubah literasi dari sekadar aktivitas akademik menjadi sarana ekspresi diri yang bermakna, menghubungkan pengalaman hidup dengan karya tulis.</p>
+    </div>
+  </div>
+
+  <!-- Bottom banner -->
+  <div class="tujuan-banner reveal">
+    <div class="banner-text">
+      <h3 class="banner-title">Anak Pesisir Bercerita, Generasi Berkarya</h3>
+      <p class="banner-sub">Setiap anak menyimpan cerita yang layak ditulis. BOMBAK hadir untuk membantu mereka mengungkapkannya — dengan bangga, dengan bahasa mereka sendiri.</p>
+    </div>
+    <div class="banner-kids">
+      <span>👦</span><span>👧</span><span>📚</span><span>✏️</span>
+    </div>
+  </div>
+</section>
+
+
+<!-- KONTRIBUSI -->
+<section id="kontribusi" style="background:var(--white);">
+  <div class="blob-ornament b3" style="top:0; right:0;"></div>
+  <div class="tentang-grid">
+    <div>
+      <div class="s-label reveal">Kontribusi</div>
+      <h2 class="s-title reveal">Sampaikan <em>Saran & Karya</em></h2>
+      <div class="wave-hr reveal"></div>
+      <p class="body-text reveal">Punya ide menarik untuk BOMBAK? Atau ingin berbagi karya sastra (puisi, cerpen, esai) yang terinspirasi dari kehidupan pesisir? Kami sangat menantikannya.</p>
+      <div class="tentang-note reveal d1" style="margin-top:24px;">
+        <p>Setiap kontribusi yang masuk akan kami baca dengan seksama dan karya terpilih akan dipublikasikan di galeri kami.</p>
+      </div>
+    </div>
+    <div class="reveal d1">
+      <div style="background:var(--sky-bg);padding:clamp(24px,4vw,40px);border-radius:24px;border:2px solid rgba(30,144,255,.1);">
+        <form action="https://formspree.io/f/anugrasintia51@gmail.com" method="POST">
+          <div class="form-group">
+            <label class="form-label" for="nama">Nama Lengkap</label>
+            <input type="text" name="nama" id="nama" class="form-input" placeholder="Nama Anda" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="tipe">Jenis Kontribusi</label>
+            <select name="tipe" id="tipe" class="form-select" required>
+              <option value="saran">Saran / Masukan</option>
+              <option value="karya">Karya Sastra (Puisi/Cerpen/Esai)</option>
+              <option value="lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="pesan">Pesan / Isi Karya</label>
+            <textarea name="pesan" id="pesan" class="form-textarea" placeholder="Tuliskan saran atau karya Anda di sini..." required></textarea>
+          </div>
+          <button type="submit" class="form-btn">Kirim Sekarang</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand"><i data-lucide="waves" style="margin-right:10px;"></i> BOMBAK</div>
+      <div class="footer-tag">Bahasa Ombak · Dari Cerita ke Karya</div>
+      <div class="footer-kids">👧 📖 ✏️ 👦 🌊</div>
+    </div>
+    <div class="footer-nav">
+      <div class="footer-col">
+        <h4>Program</h4>
+        <ul>
+          <li><a href="#tentang">Tentang</a></li>
+          <li><a href="#program">Tahapan</a></li>
+          <li><a href="#tujuan">Tujuan</a></li>
+          <li><a href="#kontribusi">Kontribusi</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Karya</h4>
+        <ul>
+          <li><a href="#karya">Puisi</a></li>
+          <li><a href="#karya">Cerpen</a></li>
+          <li><a href="#karya">Esai Sastra</a></li>
+          <li><a href="#karya">Narasi Reflektif</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Lainnya</h4>
+        <ul>
+          <li><a href="#">Tim & Penulis</a></li>
+          <li><a href="#">Filosofi</a></li>
+          <li><a href="#">Kontak</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2025 BOMBAK – Bahasa Ombak · Krida Kebahasaan</p>
+    <p class="footer-motto">"Ombak Bercerita, Generasi Berkarya"</p>
+  </div>
+</footer>
+
+<script>
+/* Nav */
+const navEl=document.getElementById('nav');
+const links=document.querySelectorAll('.nav-links a');
+const secs=document.querySelectorAll('section[id]');
+window.addEventListener('scroll',()=>{
+  navEl.classList.toggle('scrolled',window.scrollY>60);
+  let cur='';
+  secs.forEach(s=>{if(window.scrollY>=s.offsetTop-140)cur=s.id;});
+  links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur));
+},{passive:true});
+
+/* Mobile nav */
+const tog=document.getElementById('toggle');
+const drw=document.getElementById('drawer');
+tog.addEventListener('click',()=>{
+  const o=drw.classList.toggle('open');
+  tog.classList.toggle('open',o);
+  document.body.style.overflow=o?'hidden':'';
+});
+function closeDrawer(){
+  drw.classList.remove('open');
+  tog.classList.remove('open');
+  document.body.style.overflow='';
+}
+
+/* Scroll reveal */
+const ro=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');});
+},{threshold:0.09});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+
+/* Smooth scroll */
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    const t=document.querySelector(a.getAttribute('href'));
+    if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'});}
+  });
+});
+
+/* Audio visual */
+let playing=false;
+const abars=document.getElementById('abars');
+function toggleAudio(){playing=!playing;abars.classList.toggle('paused',!playing);}
+
+/* Initialize Lucide */
+lucide.createIcons();
+</script>
+</body>
+</html>
